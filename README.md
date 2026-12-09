@@ -20,6 +20,8 @@ Live demo: <https://1715404020.github.io/pollinations-voice-coach/>
   autocorrelation); no audio is needed for the pitch analysis itself.
 - **Hear the drill** — the target sentence is read out loud with Pollinations TTS so you can copy the rhythm.
 - **Read the feedback aloud** — the coaching note can be spoken back to you.
+- Transcription auto-detects the language (`microsoft/mai-transcribe-2` rejects an explicit language field); the
+  language selector is only a hint for the coaching note.
 
 ## Models used
 

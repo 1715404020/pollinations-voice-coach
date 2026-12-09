@@ -488,7 +488,7 @@ async function getFeedback() {
         form.append("file", state.blob, "recording.webm");
         form.append("model", ASR_MODEL);
         form.append("response_format", "json");
-        form.append("language", el("language").value);
+        // microsoft/mai-transcribe-2 detects the language itself and rejects a language field.
         const response = await fetch(`${GEN}/v1/audio/transcriptions`, {
             method: "POST",
             headers: { Authorization: `Bearer ${state.token}` },
