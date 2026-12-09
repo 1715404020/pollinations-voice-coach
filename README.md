@@ -1,4 +1,4 @@
-<a href="https://pollinations.ai/?ref=badge"><img src="https://pollinations.ai/badge-made-with.svg" alt="Made with pollinations.ai" width="180"></a>
+<a href="https://pollinations.ai/?ref=badge"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" width="180"></a>
 
 # Pollinations Voice Coach
 
