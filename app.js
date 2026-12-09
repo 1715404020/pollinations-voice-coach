@@ -452,15 +452,17 @@ function buildCoachPrompt(transcript, target, stats, wpm, language) {
 
 function parseCoach(text) {
     const out = { score: null, strengths: "", focus: "", exercise: "", raw: text.trim() };
-    for (const line of text.split(/\r?\n/)) {
-        const match = line.trim().match(/^(SCORE|STRENGTHS|FOCUS|EXERCISE)\s*[:\-]\s*(.*)$/i);
+    for (const rawLine of text.split(/\r?\n/)) {
+        // Models sometimes write "Score 78/100" or "**Focus:** ..." instead of "SCORE: 78".
+        const line = rawLine.replace(/^\s*[*_#>\-\s]+/, "").trim();
+        const match = line.match(/^(SCORE|STRENGTHS|FOCUS|EXERCISE)\b\s*[:\-–—]?\s*(.*)$/i);
         if (!match) continue;
         const key = match[1].toLowerCase();
         const value = match[2].trim();
         if (key === "score") {
             const number = parseInt(value, 10);
             if (Number.isFinite(number)) out.score = Math.max(0, Math.min(100, number));
-        } else if (key === "strengths") out.strengths = value;
+        } else if (key === "strengths") out.strengths = value.replace(/^\**\s*/, "");
         else if (key === "focus") out.focus = value;
         else if (key === "exercise") out.exercise = value;
     }
