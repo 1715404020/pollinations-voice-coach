@@ -14,6 +14,8 @@ Live demo: <https://1715404020.github.io/pollinations-voice-coach/>
 
 - **Speak mode** — pick a tongue twister, record yourself, and get a transcript, a word-match score, your words per
   minute and a pronunciation/fluency coaching note.
+- **No microphone? Upload a clip** — drop in an existing audio file (mp3, m4a, ogg, webm, wav). The browser converts
+  it to PCM WAV before transcription, so the full feedback pipeline works without a live recording.
 - **Sing mode** — choose a reference note, sing it, and the scope shows how many cents you drift from the target,
   how much of the take stayed inside ±25 cents and how steady the pitch was.
 - **Live pitch scope** — autocorrelation pitch detection runs in the browser (`AnalyserNode` + normalized
@@ -58,6 +60,7 @@ python -m http.server 8080
 ```
 
 Any static file server works. The microphone and `getUserMedia` need a secure context, so use `localhost` or HTTPS.
+The upload field works on plain HTTP too.
 
 ## Repository layout
 

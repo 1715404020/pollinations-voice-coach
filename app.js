@@ -394,6 +394,54 @@ function onRecordingStopped() {
     drawScope();
 }
 
+// ---------------------------------------------------------------- uploaded clips
+
+function audioDuration(audio) {
+    return new Promise((resolve) => {
+        const finish = () => {
+            audio.removeEventListener("loadedmetadata", finish);
+            resolve(Number.isFinite(audio.duration) ? audio.duration : 0);
+        };
+        if (audio.readyState >= 1 && Number.isFinite(audio.duration)) {
+            resolve(audio.duration);
+            return;
+        }
+        audio.addEventListener("loadedmetadata", finish);
+        setTimeout(finish, 5000);
+    });
+}
+
+async function loadAudioFile(file) {
+    if (!file) return;
+    if (!state.token) {
+        status("record-status", "Sign in first to upload a clip.", "error");
+        return;
+    }
+    status("record-status", `Loading ${file.name}…`);
+    try {
+        const audio = el("recording-audio");
+        audio.src = URL.createObjectURL(file);
+        audio.hidden = false;
+        const duration = await audioDuration(audio);
+        state.blob = file;
+        state.durationMs = Math.round(duration * 1000);
+        state.trace = [];
+        state.lastCents = null;
+        el("cents").textContent = "—";
+        el("feedback-button").disabled = false;
+        status(
+            "record-status",
+            duration
+                ? `Loaded ${file.name} (${duration.toFixed(1)}s). Now ask for feedback.`
+                : `Loaded ${file.name}. Now ask for feedback.`,
+            "ok",
+        );
+        drawScope();
+    } catch (error) {
+        status("record-status", `Could not read that file (${error.message}).`, "error");
+    }
+}
+
 // ---------------------------------------------------------------- feedback
 
 function normalizeWords(text) {
@@ -527,7 +575,8 @@ async function getFeedback() {
     try {
         const form = new FormData();
         let upload = state.blob;
-        let uploadName = "recording.webm";
+        const sourceExt = (state.blob.type || "audio/webm").split("/")[1]?.split(";")[0];
+        let uploadName = `recording.${sourceExt || "webm"}`;
         try {
             upload = await toWavBlob(state.blob);
             uploadName = "recording.wav";
@@ -700,6 +749,9 @@ function init() {
         else startRecording();
     });
     el("feedback-button").addEventListener("click", getFeedback);
+    el("audio-file").addEventListener("change", (event) => {
+        loadAudioFile(event.target.files?.[0]);
+    });
     el("play-target").addEventListener("click", () => {
         if (!state.token) {
             status("signin-status", "Sign in first to hear the drill.", "error");
